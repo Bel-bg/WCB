@@ -1,0 +1,91 @@
+"use client";
+
+import { MAX_PLAYERS } from "@/lib/shared/constants";
+import type { PublicRoomState } from "@/lib/shared/types";
+import { Users } from "@/components/ui/icons";
+import { Logo } from "@/components/ui/Logo";
+
+interface LobbyScreenProps {
+  state: PublicRoomState;
+  playerId: string | null;
+  serverNow: () => number;
+  onLeave: () => void;
+}
+
+export function LobbyScreen({ state, playerId, onLeave }: LobbyScreenProps) {
+  const ready = state.state === "STARTING";
+  const seconds = state.startCountdownEndsAt
+    ? Math.max(0, Math.ceil((state.startCountdownEndsAt - state.serverTime) / 1000))
+    : null;
+
+  return (
+    <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col px-6 py-6 sm:px-10">
+      <header className="flex items-center justify-between">
+        <Logo href="/" />
+        <button type="button" onClick={onLeave} className="btn-ghost px-4 py-2 text-sm">
+          Leave
+        </button>
+      </header>
+
+      <section className="flex flex-1 flex-col justify-center py-10">
+        <p className="eyebrow">{ready ? "Match starting" : "Waiting room"}</p>
+        <div className="mt-3 flex flex-wrap items-baseline justify-between gap-4">
+          <h1 className="display text-4xl font-semibold sm:text-5xl">
+            {ready ? "The chain begins" : "Waiting for players"}
+          </h1>
+          {seconds !== null ? (
+            <p className="display text-5xl font-semibold text-accent tabular-nums">
+              {seconds}
+            </p>
+          ) : null}
+        </div>
+
+        <div className="surface mt-10 px-6 py-6 sm:px-8">
+          <div className="flex items-center justify-between">
+            <p className="eyebrow flex items-center gap-1.5">
+              <Users size={14} aria-hidden="true" />
+              Seats
+            </p>
+            <p className="text-sm text-ink-soft">
+              {state.players.length} of {MAX_PLAYERS}
+            </p>
+          </div>
+
+          <ul className="mt-5 flex flex-col divide-y divide-line">
+            {state.players.map((player, index) => (
+              <li key={player.id} className="flex items-center gap-4 py-3">
+                <span className="grid h-9 w-9 place-items-center rounded-full border border-line text-sm font-semibold">
+                  {index + 1}
+                </span>
+                <span className="display flex-1 truncate text-lg">{player.nickname}</span>
+                {player.id === playerId ? (
+                  <span className="text-xs tracking-wide text-ink-soft uppercase">You</span>
+                ) : null}
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    player.connected ? "bg-success" : "bg-warning"
+                  }`}
+                  aria-hidden="true"
+                />
+              </li>
+            ))}
+            {Array.from({ length: MAX_PLAYERS - state.players.length }).map((_, index) => (
+              <li key={`empty-${index}`} className="flex items-center gap-4 py-3">
+                <span className="grid h-9 w-9 place-items-center rounded-full border border-dashed border-line text-sm text-ink-faint">
+                  {state.players.length + index + 1}
+                </span>
+                <span className="flex-1 text-sm text-ink-faint">Open seat</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <p className="mt-6 text-sm leading-relaxed text-ink-soft">
+          {ready
+            ? "Players can still join until the countdown ends. Each player starts with 10 seconds on the clock."
+            : "The match starts on its own as soon as two players are here. Up to five can join."}
+        </p>
+      </section>
+    </main>
+  );
+}
