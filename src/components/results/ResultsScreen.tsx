@@ -73,6 +73,9 @@ export function ResultsScreen({
                     {player.words} {player.words === 1 ? "word" : "words"}
                     {player.lastWord ? `, last: ${player.lastWord}` : ""}
                   </p>
+                  {player.outReason ? (
+                    <p className="mt-0.5 text-xs text-danger">{player.outReason}.</p>
+                  ) : null}
                 </div>
                 <span className="display text-lg font-semibold tabular-nums">
                   {player.score} pts

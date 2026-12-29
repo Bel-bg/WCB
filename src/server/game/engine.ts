@@ -77,6 +77,7 @@ export function joinQueue(sessionId: string, nickname: string, socketId: string)
     bonus: null,
     fastStreak: 0,
     lastWord: null,
+    outReason: null,
     socketId,
     graceTimer: null,
   };
@@ -152,6 +153,7 @@ export function startGame(room: Room): void {
     player.bonus = null;
     player.fastStreak = 0;
     player.lastWord = null;
+    player.outReason = null;
   }
   room.used.clear();
   room.history = [];
@@ -241,6 +243,7 @@ function eliminate(room: Room, player: Player, reason: string): void {
   if (!player.alive) return;
   player.alive = false;
   player.bonus = null;
+  player.outReason = reason;
   room.eliminated.push(player.id);
   addNotice(room, "ELIMINATION", `${player.nickname} ${reason}.`, "malus");
 }
@@ -337,6 +340,7 @@ function finish(room: Room): void {
       score,
       words: player?.words ?? 0,
       lastWord: player?.lastWord ?? null,
+      outReason: rank === 1 ? null : (player?.outReason ?? null),
     };
   });
   const result: GameResult = { winnerId: room.winnerId, players, at: Date.now() };
@@ -378,7 +382,8 @@ export function submitWord(room: Room, playerId: string, raw: string): WordAck {
       player.bonus = null;
       addNotice(room, "SHIELD", `${player.nickname} shrugs off ${word}.`, "bonus");
     } else {
-      eliminate(room, player, "missed the word");
+      const detail = (failure.message ?? "word rejected").replace(/\.$/, "");
+      eliminate(room, player, `missed the word: ${detail}`);
     }
     advanceAfterLoss(room, player);
     return failure;

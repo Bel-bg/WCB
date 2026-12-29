@@ -28,6 +28,7 @@ export interface Player {
   bonus: DefensiveBonus | null;
   fastStreak: number;
   lastWord: string | null;
+  outReason: string | null;
   socketId: string | null;
   graceTimer: NodeJS.Timeout | null;
 }

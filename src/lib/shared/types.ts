@@ -69,6 +69,7 @@ export interface ResultPlayer {
   score: number;
   words: number;
   lastWord: string | null;
+  outReason: string | null;
 }
 
 export interface GameResult {
