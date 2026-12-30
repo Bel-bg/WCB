@@ -32,6 +32,7 @@ export const EVENT_NAMES = {
   joinQueue: "queue:join",
   leaveRoom: "room:leave",
   submitWord: "game:submit-word",
+  startMatch: "game:start",
   requestState: "game:request-state",
   reconnect: "player:reconnect",
   roomUpdated: "room:updated",

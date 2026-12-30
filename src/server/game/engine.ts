@@ -88,26 +88,28 @@ export function joinQueue(sessionId: string, nickname: string, socketId: string)
 }
 
 function syncRoom(room: Room): void {
-  if (
-    room.players.length >= MIN_PLAYERS &&
-    room.players.length <= MAX_PLAYERS &&
-    room.state === "WAITING"
-  ) {
-    room.state = "STARTING";
-    room.countdownEndsAt = Date.now() + START_COUNTDOWN_MS;
-    if (room.countdownTimer) clearTimeout(room.countdownTimer);
-    room.countdownTimer = setTimeout(() => {
-      room.countdownTimer = null;
-      if (room.players.length >= MIN_PLAYERS) {
-        startGame(room);
-      } else {
-        room.state = "WAITING";
-        room.countdownEndsAt = null;
-        publish(room);
-      }
-    }, START_COUNTDOWN_MS);
-  }
   publish(room);
+}
+
+export function startMatch(room: Room): boolean {
+  if (room.state === "STARTING") return true;
+  if (room.state !== "WAITING") return false;
+  if (room.players.length < MIN_PLAYERS || room.players.length > MAX_PLAYERS) return false;
+  room.state = "STARTING";
+  room.countdownEndsAt = Date.now() + START_COUNTDOWN_MS;
+  if (room.countdownTimer) clearTimeout(room.countdownTimer);
+  room.countdownTimer = setTimeout(() => {
+    room.countdownTimer = null;
+    if (room.players.length >= MIN_PLAYERS) {
+      startGame(room);
+    } else {
+      room.state = "WAITING";
+      room.countdownEndsAt = null;
+      publish(room);
+    }
+  }, START_COUNTDOWN_MS);
+  publish(room);
+  return true;
 }
 
 export function leaveRoom(room: Room, playerId: string): void {

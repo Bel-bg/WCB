@@ -15,6 +15,7 @@ import {
   handleDisconnect,
   joinQueue,
   leaveRoom,
+  startMatch,
   submitWord,
 } from "../game/engine";
 
@@ -98,6 +99,22 @@ export function registerHandlers(server: HttpServer): Server {
         ack?.(result);
       },
     );
+
+    socket.on(EVENT_NAMES.startMatch, (ack?: (value: unknown) => void) => {
+      const sessionId = (socket.data as SocketData).sessionId;
+      if (!sessionId) {
+        ack?.({ ok: false, message: "Join a match first." });
+        return;
+      }
+      const location = getSession(sessionId);
+      const room = location ? getRoom(location.roomId) : undefined;
+      if (!room || !location) {
+        ack?.({ ok: false, message: "Join a match first." });
+        return;
+      }
+      const ok = startMatch(room);
+      ack?.({ ok, message: ok ? undefined : "At least two players are needed." });
+    });
 
     socket.on(EVENT_NAMES.leaveRoom, () => {
       const sessionId = (socket.data as SocketData).sessionId;

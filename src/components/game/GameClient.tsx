@@ -25,6 +25,7 @@ export function GameClient() {
     pendingWord,
     join,
     submit,
+    startMatch,
     leave,
     playAgain,
     serverNow,
@@ -125,6 +126,7 @@ export function GameClient() {
           state={state}
           playerId={playerId}
           serverNow={serverNow}
+          onStart={startMatch}
           onLeave={leave}
         />
       )}

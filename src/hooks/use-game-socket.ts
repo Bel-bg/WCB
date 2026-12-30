@@ -110,6 +110,14 @@ export function useGameSocket() {
     getSocket().emit(EVENT_NAMES.leaveRoom);
   }, []);
 
+  const startMatch = useCallback(() => {
+    getSocket().emit(EVENT_NAMES.startMatch, (ack?: { ok?: boolean; message?: string }) => {
+      if (!ack?.ok) {
+        setError(ack?.message ?? "Could not start the match.");
+      }
+    });
+  }, []);
+
   const playAgain = useCallback(
     (nickname: string) => {
       const socket = getSocket();
@@ -133,6 +141,7 @@ export function useGameSocket() {
     pendingWord,
     join,
     submit,
+    startMatch,
     leave,
     playAgain,
     serverNow,

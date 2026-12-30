@@ -5,7 +5,7 @@ import type { PublicRoomState } from "@/lib/shared/types";
 import { useTurnClock } from "@/components/game/use-turn-clock";
 import { TurnPanel } from "@/components/game/TurnPanel";
 import { PlayerRail } from "@/components/game/PlayerRail";
-import { ChainTape } from "@/components/game/ChainTape";
+import { WordBasket } from "@/components/game/WordBasket";
 import { EffectFeed } from "@/components/game/EffectFeed";
 import { Logo } from "@/components/ui/Logo";
 import { Users } from "@/components/ui/icons";
@@ -61,12 +61,12 @@ export function GameScreen({
         </p>
       ) : null}
 
-      <div className="grid flex-1 grid-cols-1 content-start gap-4 lg:grid-cols-[232px_minmax(0,1fr)_280px] lg:content-center">
-        <aside className="order-2 lg:order-1">
+      <div className="grid flex-1 grid-cols-1 content-start gap-4 lg:grid-cols-[220px_minmax(0,1fr)_250px] lg:items-start">
+        <aside className="order-3 lg:order-1">
           <PlayerRail state={state} playerId={playerId} />
         </aside>
 
-        <div className="order-1 lg:order-2">
+        <div className="order-1 flex flex-col gap-4 lg:order-2">
           <TurnPanel
             state={state}
             isMyTurn={isMyTurn}
@@ -77,10 +77,10 @@ export function GameScreen({
             onSubmit={onSubmit}
             onClearReject={onClearReject}
           />
+          <WordBasket state={state} />
         </div>
 
-        <aside className="order-3 flex flex-col gap-4">
-          <ChainTape state={state} />
+        <aside className="order-2 lg:order-3">
           <EffectFeed state={state} />
         </aside>
       </div>

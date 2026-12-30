@@ -1,8 +1,8 @@
 "use client";
 
-import { MAX_PLAYERS } from "@/lib/shared/constants";
+import { MIN_PLAYERS, MAX_PLAYERS } from "@/lib/shared/constants";
 import type { PublicRoomState } from "@/lib/shared/types";
-import { Users } from "@/components/ui/icons";
+import { Users, Play } from "@/components/ui/icons";
 import { Logo } from "@/components/ui/Logo";
 import { Mascot } from "@/components/ui/Mascot";
 
@@ -10,11 +10,13 @@ interface LobbyScreenProps {
   state: PublicRoomState;
   playerId: string | null;
   serverNow: () => number;
+  onStart: () => void;
   onLeave: () => void;
 }
 
-export function LobbyScreen({ state, playerId, onLeave }: LobbyScreenProps) {
+export function LobbyScreen({ state, playerId, onStart, onLeave }: LobbyScreenProps) {
   const ready = state.state === "STARTING";
+  const canStart = state.state === "WAITING" && state.players.length >= MIN_PLAYERS;
   const seconds = state.startCountdownEndsAt
     ? Math.max(0, Math.ceil((state.startCountdownEndsAt - state.serverTime) / 1000))
     : null;
@@ -69,7 +71,7 @@ export function LobbyScreen({ state, playerId, onLeave }: LobbyScreenProps) {
             {state.players.map((player, index) => (
               <li
                 key={player.id}
-                className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 ${
+                className={`enter-rise flex items-center gap-3 rounded-xl border px-3 py-2.5 ${
                   player.id === playerId ? "border-accent bg-accent-soft/50" : "border-line bg-paper"
                 }`}
               >
@@ -105,11 +107,30 @@ export function LobbyScreen({ state, playerId, onLeave }: LobbyScreenProps) {
           </ul>
         </div>
 
-        <p className="mt-5 text-sm leading-relaxed text-ink-soft">
-          {ready
-            ? "Players can still join until the countdown ends. Each player starts with 10 seconds on the clock."
-            : "The match starts on its own as soon as two players are here. Up to five can join."}
-        </p>
+        <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm leading-relaxed text-ink-soft">
+            {ready
+              ? "Players can still join until the countdown ends. Each player starts with 10 seconds on the clock."
+              : canStart
+                ? "Everyone is here. Start the match when you are ready."
+                : "The match can start as soon as two players are here. Up to five can join."}
+          </p>
+          <button
+            type="button"
+            onClick={onStart}
+            disabled={!canStart}
+            className="btn-primary shrink-0 px-7 py-3.5 text-base"
+          >
+            <Play size={16} aria-hidden="true" />
+            {ready
+              ? seconds !== null
+                ? `Starting in ${seconds}s`
+                : "Starting"
+              : canStart
+                ? "Start match"
+                : "Need 2 players"}
+          </button>
+        </div>
       </section>
     </main>
   );
