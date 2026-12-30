@@ -8,6 +8,7 @@ import { PlayerRail } from "@/components/game/PlayerRail";
 import { ChainTape } from "@/components/game/ChainTape";
 import { EffectFeed } from "@/components/game/EffectFeed";
 import { Logo } from "@/components/ui/Logo";
+import { Users } from "@/components/ui/icons";
 
 interface GameScreenProps {
   state: PublicRoomState;
@@ -38,24 +39,29 @@ export function GameScreen({
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col px-4 py-4 sm:px-8 sm:py-6">
-      <header className="flex items-center justify-between gap-4 pb-4">
+      <header className="flex items-center justify-between gap-3 pb-4">
         <Logo />
-        <div className="flex items-center gap-3 text-xs text-ink-soft">
-          <span className="tabular-nums">{state.players.length} players</span>
-          <span className="hidden sm:inline">Room {state.roomId.slice(0, 4).toUpperCase()}</span>
-          <button type="button" onClick={onLeave} className="btn-ghost px-3 py-1.5">
+        <div className="flex items-center gap-2 text-xs text-ink-soft">
+          <span className="chip hidden sm:inline-flex">
+            <Users size={13} aria-hidden="true" />
+            {state.players.length} players
+          </span>
+          <span className="chip hidden md:inline-flex">
+            Room {state.roomId.slice(0, 4).toUpperCase()}
+          </span>
+          <button type="button" onClick={onLeave} className="btn-ghost px-3 py-2">
             Leave
           </button>
         </div>
       </header>
 
       {watching ? (
-        <p className="mb-4 rounded-[10px] border border-line bg-surface-strong px-4 py-2.5 text-sm text-ink-soft">
+        <p className="mb-4 rounded-xl border border-line bg-soft px-4 py-2.5 text-sm text-ink-soft">
           You are out of this match. The rest of the chain plays on.
         </p>
       ) : null}
 
-      <div className="grid flex-1 grid-cols-1 content-start gap-4 lg:grid-cols-[236px_minmax(0,1fr)_280px] lg:content-center">
+      <div className="grid flex-1 grid-cols-1 content-start gap-4 lg:grid-cols-[232px_minmax(0,1fr)_280px] lg:content-center">
         <aside className="order-2 lg:order-1">
           <PlayerRail state={state} playerId={playerId} />
         </aside>

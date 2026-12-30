@@ -20,42 +20,42 @@ export function PlayerRail({
   const list = ordered.length > 0 ? ordered : state.players;
 
   return (
-    <div className="surface px-5 py-5">
-      <div className="flex items-center justify-between">
+    <div className="card p-4">
+      <div className="flex items-center justify-between px-1">
         <p className="eyebrow">Players</p>
-        <p className="text-xs text-ink-soft">
+        <p className="text-xs text-ink-soft tabular-nums">
           {state.players.filter((player) => player.alive).length} in
         </p>
       </div>
-      <ul className="mt-4 flex flex-col gap-2">
+      <ul className="mt-3 flex flex-col gap-1.5">
         {list.map((player) => {
           const isActive = player.id === state.activePlayerId;
           const isYou = player.id === playerId;
           return (
             <li
               key={player.id}
-              className={`rounded-[10px] border px-3 py-2.5 transition-colors ${
+              className={`rounded-xl border px-3 py-2.5 transition-colors ${
                 isActive
-                  ? "border-ink bg-surface-strong"
+                  ? "border-accent bg-accent-soft/60"
                   : player.alive
                     ? "border-transparent"
-                    : "border-transparent opacity-55"
+                    : "border-transparent opacity-50"
               }`}
             >
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2.5">
                 <span
-                  className={`grid h-8 w-8 shrink-0 place-items-center rounded-full border text-sm font-semibold ${
-                    isActive ? "border-ink" : "border-line"
+                  className={`display grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-bold ${
+                    isActive ? "bg-accent text-white" : "border border-line bg-paper"
                   }`}
                   aria-hidden="true"
                 >
                   {player.nickname.slice(0, 1).toUpperCase()}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="flex items-center gap-1.5 truncate text-sm font-medium">
+                  <p className="flex items-center gap-1.5 truncate text-sm font-semibold">
                     {player.nickname}
                     {isYou ? (
-                      <span className="text-[10px] tracking-wide text-ink-soft uppercase">
+                      <span className="text-[10px] font-medium tracking-wide text-ink-soft uppercase">
                         you
                       </span>
                     ) : null}
@@ -71,16 +71,14 @@ export function PlayerRail({
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-sm tabular-nums">
+                  <p className="text-sm font-semibold tabular-nums">
                     {Math.ceil(player.reserveMs / 1000)}s
                   </p>
                   <p className="text-[11px] text-ink-soft tabular-nums">{player.score} pts</p>
                 </div>
               </div>
               {player.bonus ? (
-                <p className="mt-1.5 inline-block rounded-full border border-line px-2 py-0.5 text-[11px] text-ink-soft">
-                  {BONUS_LABEL[player.bonus]}
-                </p>
+                <p className="chip mt-1.5 px-2 py-0.5 text-[11px]">{BONUS_LABEL[player.bonus]}</p>
               ) : null}
               {!player.connected && player.alive ? (
                 <p className="mt-1 text-[11px] text-warning">Connection lost</p>

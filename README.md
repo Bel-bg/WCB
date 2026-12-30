@@ -73,4 +73,4 @@ pnpm test
 
 ## Documentation
 
-Les règles du jeu sont dans `concept.md`, les choix techniques dans `architecture.md` et les règles d'interface dans `design.md`. La page `/rules` présente aussi le jeu aux joueurs.
+Les règles du jeu sont dans `concept.md` et les choix techniques dans `architecture.md`. La page `/rules` présente aussi le jeu aux joueurs.

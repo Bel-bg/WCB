@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
+import { Mascot } from "@/components/ui/Mascot";
 
 const sections = [
   {
@@ -45,40 +46,55 @@ const sections = [
 
 export default function RulesPage() {
   return (
-    <main className="mx-auto w-full max-w-3xl px-6 py-6 sm:px-10">
-      <header className="flex items-center justify-between">
-        <Logo />
-        <Link href="/" className="btn-ghost px-4 py-2 text-sm">
-          Back
-        </Link>
+    <div className="flex min-h-dvh flex-col">
+      <header className="border-b border-line/70">
+        <div className="mx-auto flex w-full max-w-4xl items-center justify-between px-5 py-3.5 sm:px-8">
+          <Logo />
+          <Link href="/" className="btn-ghost px-4 py-2 text-sm">
+            Back
+          </Link>
+        </div>
       </header>
 
-      <h1 className="display mt-12 text-4xl font-semibold sm:text-5xl">How WCB works</h1>
-      <p className="mt-3 max-w-xl leading-relaxed text-ink-soft">
-        Simple rule, deep match. Chain words, protect your clock, outlast the table.
-      </p>
+      <main className="mx-auto w-full max-w-4xl flex-1 px-5 py-10 sm:px-8 sm:py-14">
+        <div className="flex items-start justify-between gap-6">
+          <div>
+            <span className="chip">How it works</span>
+            <h1 className="display mt-4 text-4xl font-extrabold sm:text-5xl">
+              Simple rule, <span className="text-accent">deep match.</span>
+            </h1>
+            <p className="mt-3 max-w-xl leading-relaxed text-ink-soft">
+              Chain words, protect your clock, outlast the table.
+            </p>
+          </div>
+          <Mascot size={104} className="mascot-bob hidden shrink-0 sm:block" />
+        </div>
 
-      <div className="mt-10 flex flex-col gap-8">
-        {sections.map((section) => (
-          <section key={section.title}>
-            <h2 className="display text-2xl font-semibold">{section.title}</h2>
-            <ul className="mt-3 flex flex-col gap-2">
-              {section.lines.map((line) => (
-                <li key={line} className="flex gap-3 leading-relaxed text-ink-soft">
-                  <span className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-accent" aria-hidden="true" />
-                  {line}
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
+        <div className="mt-10 grid gap-4 sm:grid-cols-2">
+          {sections.map((section) => (
+            <section key={section.title} className="card p-5 sm:p-6">
+              <h2 className="display text-xl font-bold">{section.title}</h2>
+              <ul className="mt-3 flex flex-col gap-2">
+                {section.lines.map((line) => (
+                  <li key={line} className="flex gap-2.5 text-sm leading-relaxed text-ink-soft">
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                    {line}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
 
-      <div className="mt-12 border-t border-line pt-6">
-        <Link href="/" className="btn-primary inline-block px-8 py-3">
-          Play
-        </Link>
-      </div>
-    </main>
+        <div className="mt-10 flex flex-wrap gap-3">
+          <Link href="/" className="btn-primary px-7 py-3">
+            Play
+          </Link>
+          <Link href="/#play" className="btn-ghost px-7 py-3">
+            Pick a name
+          </Link>
+        </div>
+      </main>
+    </div>
   );
 }

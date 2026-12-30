@@ -4,6 +4,7 @@ import { MAX_PLAYERS } from "@/lib/shared/constants";
 import type { PublicRoomState } from "@/lib/shared/types";
 import { Users } from "@/components/ui/icons";
 import { Logo } from "@/components/ui/Logo";
+import { Mascot } from "@/components/ui/Mascot";
 
 interface LobbyScreenProps {
   state: PublicRoomState;
@@ -19,7 +20,7 @@ export function LobbyScreen({ state, playerId, onLeave }: LobbyScreenProps) {
     : null;
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col px-6 py-6 sm:px-10">
+    <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col px-5 py-4 sm:px-8 sm:py-6">
       <header className="flex items-center justify-between">
         <Logo href="/" />
         <button type="button" onClick={onLeave} className="btn-ghost px-4 py-2 text-sm">
@@ -28,50 +29,74 @@ export function LobbyScreen({ state, playerId, onLeave }: LobbyScreenProps) {
       </header>
 
       <section className="flex flex-1 flex-col justify-center py-10">
-        <p className="eyebrow">{ready ? "Match starting" : "Waiting room"}</p>
-        <div className="mt-3 flex flex-wrap items-baseline justify-between gap-4">
-          <h1 className="display text-4xl font-semibold sm:text-5xl">
-            {ready ? "The chain begins" : "Waiting for players"}
-          </h1>
-          {seconds !== null ? (
-            <p className="display text-5xl font-semibold text-accent tabular-nums">
-              {seconds}
-            </p>
-          ) : null}
+        <div className="relative">
+          <Mascot
+            size={92}
+            mood={ready ? "happy" : "idle"}
+            className="mascot-bob absolute -top-16 right-2 hidden sm:block"
+          />
+          <span className="chip">
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${ready ? "bg-accent" : "bg-warning"}`}
+              aria-hidden="true"
+            />
+            {ready ? "Match starting" : "Waiting room"}
+          </span>
+          <div className="mt-3 flex flex-wrap items-baseline justify-between gap-4">
+            <h1 className="display text-4xl font-extrabold sm:text-5xl">
+              {ready ? "The chain begins" : "Waiting for players"}
+            </h1>
+            {seconds !== null ? (
+              <p className="display text-5xl font-extrabold text-accent tabular-nums">
+                {seconds}
+              </p>
+            ) : null}
+          </div>
         </div>
 
-        <div className="surface mt-10 px-6 py-6 sm:px-8">
+        <div className="card mt-8 p-5 sm:p-6">
           <div className="flex items-center justify-between">
             <p className="eyebrow flex items-center gap-1.5">
               <Users size={14} aria-hidden="true" />
               Seats
             </p>
-            <p className="text-sm text-ink-soft">
+            <p className="text-sm text-ink-soft tabular-nums">
               {state.players.length} of {MAX_PLAYERS}
             </p>
           </div>
 
-          <ul className="mt-5 flex flex-col divide-y divide-line">
+          <ul className="mt-4 flex flex-col gap-2">
             {state.players.map((player, index) => (
-              <li key={player.id} className="flex items-center gap-4 py-3">
-                <span className="grid h-9 w-9 place-items-center rounded-full border border-line text-sm font-semibold">
+              <li
+                key={player.id}
+                className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 ${
+                  player.id === playerId ? "border-accent bg-accent-soft/50" : "border-line bg-paper"
+                }`}
+              >
+                <span className="display grid h-9 w-9 place-items-center rounded-full bg-card border border-line text-sm font-bold">
                   {index + 1}
                 </span>
-                <span className="display flex-1 truncate text-lg">{player.nickname}</span>
+                <span className="display flex-1 truncate text-lg font-semibold">
+                  {player.nickname}
+                </span>
                 {player.id === playerId ? (
-                  <span className="text-xs tracking-wide text-ink-soft uppercase">You</span>
+                  <span className="chip border-transparent bg-card">You</span>
                 ) : null}
                 <span
-                  className={`h-1.5 w-1.5 rounded-full ${
+                  className={`h-2 w-2 rounded-full ${
                     player.connected ? "bg-success" : "bg-warning"
                   }`}
-                  aria-hidden="true"
+                  title={player.connected ? "Connected" : "Reconnecting"}
+                  aria-label={player.connected ? "Connected" : "Reconnecting"}
                 />
               </li>
             ))}
             {Array.from({ length: MAX_PLAYERS - state.players.length }).map((_, index) => (
-              <li key={`empty-${index}`} className="flex items-center gap-4 py-3">
-                <span className="grid h-9 w-9 place-items-center rounded-full border border-dashed border-line text-sm text-ink-faint">
+              <li
+                key={`empty-${index}`}
+                className="flex items-center gap-3 rounded-xl border border-dashed border-line px-3 py-2.5"
+              >
+                <span className="display grid h-9 w-9 place-items-center rounded-full border border-dashed border-line text-sm text-ink-faint">
                   {state.players.length + index + 1}
                 </span>
                 <span className="flex-1 text-sm text-ink-faint">Open seat</span>
@@ -80,7 +105,7 @@ export function LobbyScreen({ state, playerId, onLeave }: LobbyScreenProps) {
           </ul>
         </div>
 
-        <p className="mt-6 text-sm leading-relaxed text-ink-soft">
+        <p className="mt-5 text-sm leading-relaxed text-ink-soft">
           {ready
             ? "Players can still join until the countdown ends. Each player starts with 10 seconds on the clock."
             : "The match starts on its own as soon as two players are here. Up to five can join."}

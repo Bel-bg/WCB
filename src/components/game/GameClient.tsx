@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useGameSocket } from "@/hooks/use-game-socket";
 import { getStoredNickname } from "@/lib/session";
 import { Logo } from "@/components/ui/Logo";
+import { Mascot } from "@/components/ui/Mascot";
 import { LobbyScreen } from "@/components/lobby/LobbyScreen";
 import { GameScreen } from "@/components/game/GameScreen";
 import { ResultsScreen } from "@/components/results/ResultsScreen";
@@ -47,17 +48,20 @@ export function GameClient() {
 
   if (error && !state) {
     return (
-      <main className="mx-auto grid min-h-dvh w-full max-w-md place-items-center px-6">
-        <div className="surface w-full px-8 py-10 text-center">
-          <p className="eyebrow">Connection</p>
-          <h1 className="display mt-3 text-2xl font-semibold">{error}</h1>
+      <main className="mx-auto grid min-h-dvh w-full max-w-md place-items-center px-5">
+        <div className="card w-full px-7 py-9 text-center">
+          <div className="flex justify-center">
+            <Mascot size={96} mood="worried" />
+          </div>
+          <p className="eyebrow mt-4">Connection</p>
+          <h1 className="display mt-2 text-2xl font-bold">{error}</h1>
           <button
             type="button"
             onClick={() => {
               startedRef.current = true;
               join(nickname);
             }}
-            className="btn-primary mt-8 px-8 py-3"
+            className="btn-primary mt-6 w-full px-7 py-3"
           >
             Try again
           </button>
@@ -71,20 +75,21 @@ export function GameClient() {
 
   if (!state) {
     return (
-      <main className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col px-6 py-6 sm:px-10">
+      <main className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col px-5 py-4 sm:px-8 sm:py-6">
         <header>
           <Logo />
         </header>
-        <div className="flex flex-1 flex-col items-center justify-center gap-4">
+        <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
+          <Mascot size={120} className="mascot-bob" />
           <p className="eyebrow">{joining ? "Finding a match" : "Connecting"}</p>
-          <p className="display pulse-soft text-3xl font-semibold">
+          <p className="display pulse-soft text-3xl font-extrabold">
             {connected ? "Waiting for the server" : "Reaching the server"}
           </p>
-          <div className="mt-4 flex gap-2" aria-hidden="true">
+          <div className="mt-2 flex gap-2" aria-hidden="true">
             {[0, 1, 2, 3, 4].map((seat) => (
               <span
                 key={seat}
-                className="h-2 w-2 rounded-full bg-line"
+                className="h-2 w-2 rounded-full bg-accent/50"
                 style={{ animationDelay: `${seat * 120}ms` }}
               />
             ))}

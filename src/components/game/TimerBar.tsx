@@ -6,7 +6,7 @@ import { Clock } from "@/components/ui/icons";
 export function TimerBar({ clock, active }: { clock: TurnClock; active: boolean }) {
   const seconds = Math.ceil(clock.remainingMs / 1000);
   const tone =
-    clock.ratio <= 0.2 ? "bg-danger" : clock.ratio <= 0.45 ? "bg-warning" : "bg-ink";
+    clock.ratio <= 0.2 ? "bg-danger" : clock.ratio <= 0.45 ? "bg-warning" : "bg-accent";
 
   return (
     <div>
@@ -15,17 +15,17 @@ export function TimerBar({ clock, active }: { clock: TurnClock; active: boolean 
           <Clock size={14} aria-hidden="true" />
           Clock
         </span>
-        <span className="display text-2xl font-semibold tabular-nums">
+        <span className="display text-2xl font-bold tabular-nums">
           {seconds}s
           {clock.frozen ? (
-            <span className="ml-2 text-xs font-normal tracking-wide text-ink-soft uppercase">
+            <span className="ml-2 text-xs font-medium tracking-wide text-accent-dark uppercase">
               Frozen
             </span>
           ) : null}
         </span>
       </div>
       <div
-        className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-sand"
+        className="mt-2 h-2 w-full overflow-hidden rounded-full bg-soft"
         role="progressbar"
         aria-label="Time left"
         aria-valuemin={0}

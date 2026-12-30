@@ -6,6 +6,7 @@ import type { PublicPlayer, PublicRoomState } from "@/lib/shared/types";
 import type { RejectFeedback } from "@/hooks/use-game-socket";
 import type { TurnClock } from "@/components/game/use-turn-clock";
 import { TimerBar } from "@/components/game/TimerBar";
+import { AlertCircle } from "@/components/ui/icons";
 
 interface TurnPanelProps {
   state: PublicRoomState;
@@ -52,43 +53,47 @@ export function TurnPanel({
   }
 
   return (
-    <section className="surface relative flex flex-col gap-6 px-6 py-7 sm:px-8 sm:py-8">
-      <div className="flex flex-wrap items-start justify-between gap-6">
-        <div>
+    <section
+      className={`card relative flex flex-col gap-5 p-5 transition-shadow sm:p-7 ${
+        isMyTurn ? "ring-2 ring-accent/60" : ""
+      }`}
+    >
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
           <p className="eyebrow">Current word</p>
-          <p className="display mt-1 text-3xl font-semibold sm:text-4xl">
-            {state.currentWord ?? "None yet"}
+          <p className="display mt-1 truncate text-3xl font-extrabold tracking-tight uppercase sm:text-4xl">
+            {state.currentWord ?? "Start"}
           </p>
-          <p className="mt-2 text-sm text-ink-soft">
+          <p className="mt-1.5 text-sm text-ink-soft">
             {isMyTurn
-              ? "Your turn."
+              ? "Your turn. Pick a word."
               : activePlayer
                 ? `${activePlayer.nickname} is choosing a word.`
                 : "Waiting for the next player."}
           </p>
         </div>
-        <div className="text-right">
+        <div className="shrink-0 text-right">
           <p className="eyebrow">{expected ? "Start with" : "Any word"}</p>
-          <p
-            className={`display mt-1 text-6xl leading-none font-semibold sm:text-7xl ${
-              expected ? "text-accent" : "text-ink"
+          <div
+            className={`display mt-1.5 grid h-20 w-20 place-items-center rounded-2xl text-5xl font-extrabold leading-none sm:h-24 sm:w-24 sm:text-6xl ${
+              expected ? "bg-accent text-white" : "border border-line bg-paper text-ink"
             }`}
             aria-label={expected ? `Word must start with ${expected}` : "Any word"}
           >
             {expected ?? "?"}
-          </p>
+          </div>
         </div>
       </div>
 
       <TimerBar clock={clock} active={isMyTurn} />
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
           <div
-            className={`relative flex-1 ${reject ? "shake" : ""}`}
+            className={`flex-1 ${reject ? "shake" : ""}`}
             key={reject?.at ?? "steady"}
           >
-            <label htmlFor="word" className="eyebrow block">
+            <label htmlFor="word" className="sr-only">
               Your word
             </label>
             <input
@@ -118,45 +123,34 @@ export function TurnPanel({
                     ? `${expected}...`
                     : "Type any English word"
               }
-              className="field display mt-2 py-2 text-3xl tracking-wide uppercase caret-accent disabled:text-ink-faint"
+              className="display w-full rounded-2xl border border-line bg-paper px-4 py-3.5 text-2xl font-bold tracking-wide text-ink uppercase outline-none transition-colors placeholder:font-medium placeholder:tracking-normal placeholder:text-ink-faint focus:border-accent disabled:cursor-not-allowed disabled:bg-paper/60 disabled:text-ink-faint sm:text-3xl"
               aria-invalid={reject ? true : undefined}
               aria-describedby="word-hint"
             />
           </div>
           <button
             type="submit"
-            className="btn-primary display px-8 py-3 text-lg font-semibold sm:w-auto"
+            className="btn-primary px-7 py-3.5 text-base sm:self-stretch"
             disabled={!isMyTurn || pendingWord || value.length === 0}
           >
             {pendingWord ? "Sending" : "Send"}
           </button>
         </div>
 
-        <div id="word-hint" className="flex min-h-5 flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+        <div id="word-hint" className="flex min-h-5 flex-wrap items-center gap-2 text-sm">
           {reject ? (
-            <span className="text-danger" role="alert">
+            <span className="flex items-center gap-1.5 text-danger" role="alert">
+              <AlertCircle size={14} aria-hidden="true" />
               {reject.message}
             </span>
           ) : (
-            <span className="text-ink-soft">
-              Enter sends. Paste is off, type it out.
-            </span>
+            <span className="text-ink-soft">Enter sends. Paste is off, type it out.</span>
           )}
           {state.minLength > 0 ? (
-            <span className="rounded-full border border-line px-3 py-0.5 text-xs text-ink-soft">
-              Minimum {state.minLength} letters
-            </span>
+            <span className="chip">Minimum {state.minLength} letters</span>
           ) : null}
-          {state.fogActive ? (
-            <span className="rounded-full border border-line px-3 py-0.5 text-xs text-ink-soft">
-              Fog: letters hidden
-            </span>
-          ) : null}
-          {state.direction === -1 ? (
-            <span className="rounded-full border border-line px-3 py-0.5 text-xs text-ink-soft">
-              Rotation reversed
-            </span>
-          ) : null}
+          {state.fogActive ? <span className="chip">Fog: letters hidden</span> : null}
+          {state.direction === -1 ? <span className="chip">Rotation reversed</span> : null}
         </div>
       </form>
     </section>
