@@ -121,10 +121,10 @@ export function useGameSocket() {
   const playAgain = useCallback(
     (nickname: string) => {
       const socket = getSocket();
-      socket.emit(EVENT_NAMES.leaveRoom);
       setState(null);
       setPlayerId(null);
-      window.setTimeout(() => join(nickname), 120);
+      setReject(null);
+      socket.emit(EVENT_NAMES.leaveRoom, () => join(nickname));
     },
     [join],
   );

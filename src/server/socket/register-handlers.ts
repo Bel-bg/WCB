@@ -116,17 +116,19 @@ export function registerHandlers(server: HttpServer): Server {
       ack?.({ ok, message: ok ? undefined : "At least two players are needed." });
     });
 
-    socket.on(EVENT_NAMES.leaveRoom, () => {
+    socket.on(EVENT_NAMES.leaveRoom, (ack?: (value: unknown) => void) => {
       const sessionId = (socket.data as SocketData).sessionId;
-      if (!sessionId) return;
-      const location = getSession(sessionId);
-      const room = location ? getRoom(location.roomId) : undefined;
-      if (room && location) {
-        leaveRoom(room, location.playerId);
-        socket.leave(`room:${room.id}`);
+      if (sessionId) {
+        const location = getSession(sessionId);
+        const room = location ? getRoom(location.roomId) : undefined;
+        if (room && location) {
+          leaveRoom(room, location.playerId);
+          socket.leave(`room:${room.id}`);
+        }
+        (socket.data as SocketData).sessionId = undefined;
       }
-      (socket.data as SocketData).sessionId = undefined;
       socket.emit(EVENT_NAMES.queueLeft);
+      ack?.({ ok: true });
     });
 
     socket.on("disconnect", () => {

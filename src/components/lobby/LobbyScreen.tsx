@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { MIN_PLAYERS, MAX_PLAYERS } from "@/lib/shared/constants";
 import type { PublicRoomState } from "@/lib/shared/types";
 import { Users, Play } from "@/components/ui/icons";
@@ -14,12 +15,22 @@ interface LobbyScreenProps {
   onLeave: () => void;
 }
 
-export function LobbyScreen({ state, playerId, onStart, onLeave }: LobbyScreenProps) {
+export function LobbyScreen({ state, playerId, serverNow, onStart, onLeave }: LobbyScreenProps) {
   const ready = state.state === "STARTING";
   const canStart = state.state === "WAITING" && state.players.length >= MIN_PLAYERS;
-  const seconds = state.startCountdownEndsAt
-    ? Math.max(0, Math.ceil((state.startCountdownEndsAt - state.serverTime) / 1000))
-    : null;
+  const [now, setNow] = useState<number>(() => serverNow());
+
+  useEffect(() => {
+    if (!ready) return;
+    setNow(serverNow());
+    const timer = window.setInterval(() => setNow(serverNow()), 100);
+    return () => window.clearInterval(timer);
+  }, [ready, serverNow]);
+
+  const seconds =
+    ready && state.startCountdownEndsAt
+      ? Math.max(0, Math.ceil((state.startCountdownEndsAt - now) / 1000))
+      : null;
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col px-5 py-4 sm:px-8 sm:py-6">
